@@ -62,6 +62,13 @@ export interface Override {
   sources?: string[];
 }
 
+export interface GalleryFix {
+  code: string;
+  name: string;
+  domain?: string[];
+  type?: string;
+}
+
 export interface Content {
   bans: BanContent[];
   errata: (ErrataEntry & { match?: string })[];
@@ -69,6 +76,7 @@ export interface Content {
   sets: SetContent[];
   manualCards: ManualCard[];
   overrides: Override[];
+  galleryFixes: GalleryFix[];
 }
 
 export function parseBans(doc: unknown, file = 'bans.yaml'): BanContent[] {
@@ -163,5 +171,17 @@ export async function loadContent(dir = join(process.cwd(), 'content')): Promise
     return o;
   });
 
-  return { bans, errata, regions, sets, manualCards, overrides };
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const gf = (await yamlFile(join(dir, 'gallery-fixes.yaml'))) as any;
+  const galleryFixes: GalleryFix[] = (gf?.fixes ?? []).map((f: GalleryFix) => {
+    const where = `gallery-fixes.yaml ${f.code ?? '?'}`;
+    check(isStr(f.code) && /^[A-Z0-9]+-[A-Z0-9]+$/.test(f.code), `${where}: code must look like "RAD-001"`);
+    check(isStr(f.name), `${where}: name is required`);
+    check(f.domain !== undefined || f.type !== undefined, `${where}: nothing to fix`);
+    check(f.domain === undefined || (Array.isArray(f.domain) && f.domain.every(isStr)), `${where}: domain must be a list`);
+    check(f.type === undefined || isStr(f.type), `${where}: type must be a string`);
+    return f;
+  });
+
+  return { bans, errata, regions, sets, manualCards, overrides, galleryFixes };
 }

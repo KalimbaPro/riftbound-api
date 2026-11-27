@@ -59,7 +59,7 @@ Images we host ourselves (promos) are stored as `/images/…` and returned as ab
    (`ogn-303-star-298` → `ogn-303*-298`), alt-art / signature / overnumbered flags from the
    printed code, rich + plain text, domains, rarity, type/supertype, tags, clean name, media.
 3. **zh-cn and ko-kr galleries** → `localizations` (only what differs from English).
-4. **content/** (hand-edited YAML, below) — promos, overrides, bans, errata, regions.
+4. **content/** (hand-edited YAML, below) — gallery fixes, promos, overrides, bans, errata, regions.
 5. **Validation**, failing the build loudly: unique ids, unique `riftbound_id`s for everything
    we add, schema, every ban/errata name resolves to ≥ 1 card, regions point at main sets.
 6. **Output**: `public/data/cards.json` (one card per line, so diffs are readable),
@@ -137,6 +137,31 @@ cards:
 
 The apps derive the scannable code from `riftbound_id` (`sgn-001-003` → `SGN-001/003`), so
 use the printed code. Images go in `public/images/promo/`.
+
+### Fixing what Riot's gallery mislabels — `content/gallery-fixes.yaml`
+
+Riot's gallery ships wrong domains and types for part of Radiance (RAD-001 Amateur
+Demolitionist is tagged Chaos inside the Fury block; Rally for War is called Gear). Each
+entry corrects every printing of one printed number (alt art and signature included):
+
+```yaml
+fixes:
+  - code: RAD-006            # printed number, without variant letter
+    name: "Scorched Earth"   # the gallery's name, checked by the build
+    domain: [Fury]
+    type: Spell
+```
+
+The build fails when a code matches no gallery card or names a different card, so a fix
+cannot silently stop applying. Check values against the set's domain blocks (a main set
+prints its mono-domain cards in blocks: Fury, Calm, Mind, Body, Chaos, Order) and the
+gallery's own image alt text ("Riftbound Spell: …").
+
+### Order
+
+Cards are sorted by set (main sets by release, then the others), then within a set by
+printed number: regular and alt-art printings, overnumbered, special prints (`SP`), runes
+(`R`), tokens (`T`). This matches the apps' "Number" sort.
 
 ### Fixing an upstream card — `content/overrides.yaml`
 

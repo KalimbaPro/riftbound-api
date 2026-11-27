@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import type { Card, CardSet, Dataset, LegalityFile } from '../../src/types.ts';
 import { cleanName } from '../../src/lib/names.ts';
 import { computeLegality, indexByName, resolveName, type MainSet } from '../../src/lib/legality.ts';
-import type { Content } from './content.ts';
+import type { Content, GalleryFix } from './content.ts';
 import { localization, mapGalleryCard, riftboundIdFromGallery, type GalleryCard } from './gallery.ts';
 
 export type IdMap = Record<string, string>;
@@ -55,6 +55,16 @@ function setPath(obj: Record<string, unknown>, path: string, value: unknown) {
 
 const clone = <T>(v: T): T => structuredClone(v);
 
+export const printedCodeBase = (publicCode: string) => publicCode.split('/')[0].replace(/[a-z*]+$/, '');
+
+const PREFIX_BUCKETS: Record<string, number> = { sp: 2, r: 3, t: 4 };
+
+export function inSetBucket(c: Card): number {
+  const prefix = c.riftbound_id.split('-')[1]?.match(/^[a-z]*/)?.[0] ?? '';
+  if (prefix) return PREFIX_BUCKETS[prefix] ?? 5;
+  return c.metadata.overnumbered ? 1 : 0;
+}
+
 export function mainSets(content: Content): MainSet[] {
   return content.sets.filter((s) => s.main).map((s) => ({ set_id: s.set_id, released: s.released }));
 }
@@ -78,17 +88,29 @@ export function assemble(src: Sources, content: Content, prev: { idMap: IdMap; h
   const zh = byRid(src.gallery['zh-cn']);
   const ko = byRid(src.gallery['ko-kr']);
   const enByRid = byRid(en);
+  const fixByCode = new Map(content.galleryFixes.map((f) => [f.code, f]));
+  const usedFixes = new Set<GalleryFix>();
   let fromGallery = 0;
   for (const g of en) {
     const rid = riftboundIdFromGallery(g.id);
     if (rcRids.has(rid)) continue;
     const mapped = mapGalleryCard(g);
+    const fix = fixByCode.get(printedCodeBase(g.publicCode));
+    if (fix) {
+      usedFixes.add(fix);
+      if (fix.name !== g.name) problems.push(`gallery-fixes.yaml: ${fix.code} is "${g.name}", not "${fix.name}"`);
+      if (fix.domain) mapped.classification.domain = fix.domain;
+      if (fix.type) mapped.classification.type = fix.type;
+    }
     const card: Card = { id: idFor(idMap, rid), ...mapped, new: mapped.set.set_id === newestMain };
     cards.push(card);
     ourCards.add(card);
     fromGallery++;
   }
-  report.push(`gallery: added ${fromGallery} cards RiftCodex lacks`);
+  report.push(`gallery: added ${fromGallery} cards RiftCodex lacks, ${usedFixes.size} corrected by gallery-fixes.yaml`);
+  for (const f of content.galleryFixes) {
+    if (!usedFixes.has(f)) problems.push(`gallery-fixes.yaml: ${f.code} matches no gallery card RiftCodex lacks`);
+  }
 
   // 3. Localisations (zh-cn, ko-kr) for every card the gallery knows, RiftCodex ones included.
   let localized = 0;
@@ -217,6 +239,7 @@ export function assemble(src: Sources, content: Content, prev: { idMap: IdMap; h
   cards.sort(
     (a, b) =>
       (setRank.get(a.set.set_id) ?? 999) - (setRank.get(b.set.set_id) ?? 999) ||
+      inSetBucket(a) - inSetBucket(b) ||
       a.collector_number - b.collector_number ||
       a.riftbound_id.localeCompare(b.riftbound_id) ||
       a.id.localeCompare(b.id),

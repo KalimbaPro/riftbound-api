@@ -1,0 +1,168 @@
+source: Riot's card gallery mislabels these Radiance cards; values checked against the printed domain blocks, the gallery's own image alt text and https://piltoverarchive.com/cards?q=s%3Drad
+fixes:
+  - code: RAD-001
+    name: "Amateur Demolitionist"
+    domain: [Fury]
+  - code: RAD-003
+    name: "Bilgewater Tracker"
+    domain: [Fury]
+  - code: RAD-004
+    name: "Brawl"
+    domain: [Fury]
+  - code: RAD-006
+    name: "Scorched Earth"
+    domain: [Fury]
+    type: Spell
+  - code: RAD-007
+    name: "Rally for War"
+    type: Spell
+  - code: RAD-009
+    name: "Antagonistic Apparatus"
+    domain: [Fury]
+    type: Unit
+  - code: RAD-012
+    name: "Runeblade Anvil"
+    domain: [Fury]
+    type: Gear
+  - code: RAD-016
+    name: "Coalesced Energy"
+    domain: [Fury]
+    type: Unit
+  - code: RAD-017
+    name: "Detonation Amplifier"
+    domain: [Fury]
+  - code: RAD-022
+    name: "Whirling Twirligig"
+    domain: [Fury]
+    type: Gear
+  - code: RAD-024
+    name: "Blossoming Dreamroot"
+    domain: [Calm]
+  - code: RAD-025
+    name: "Consult the Heavens"
+    type: Spell
+  - code: RAD-026
+    name: "Entrenched Boar"
+    domain: [Calm]
+    type: Unit
+  - code: RAD-033
+    name: "Command: Attack"
+    type: Spell
+  - code: RAD-034
+    name: "Hunker Down"
+    type: Spell
+  - code: RAD-035
+    name: "Invigorating Bloom"
+    type: Gear
+  - code: RAD-039
+    name: "Ephemeral Ward"
+    type: Gear
+  - code: RAD-041
+    name: "Hush"
+    domain: [Calm]
+    type: Spell
+  - code: RAD-044
+    name: "Hunting Blind"
+    type: Gear
+  - code: RAD-046
+    name: "Resplendent Rostrum"
+    type: Gear
+  - code: RAD-047
+    name: "Fanfare"
+    domain: [Mind]
+    type: Spell
+  - code: RAD-049
+    name: "Industrious Mechsmith"
+    domain: [Mind]
+    type: Unit
+  - code: RAD-056
+    name: "Improvised Projectile"
+    type: Spell
+  - code: RAD-059
+    name: "Supernova"
+    domain: [Mind]
+    type: Spell
+  - code: RAD-062
+    name: "Gravity Field"
+    domain: [Mind]
+  - code: RAD-064
+    name: "Scrutinizing Scope"
+    type: Gear
+  - code: RAD-067
+    name: "Clocktower Guardian"
+    domain: [Mind]
+  - code: RAD-069
+    name: "Zero Point Inflection"
+    type: Gear
+  - code: RAD-071
+    name: "Nazuman Ntofo"
+    domain: [Body]
+  - code: RAD-072
+    name: "Overloaded Traveler"
+    type: Unit
+  - code: RAD-073
+    name: "Pillaged Armory"
+    domain: [Body]
+  - code: RAD-081
+    name: "Elnuk Herd"
+    domain: [Body]
+  - code: RAD-087
+    name: "Portable Portal"
+    type: Gear
+  - code: RAD-093
+    name: "Disposal Expert"
+    domain: [Chaos]
+  - code: RAD-097
+    name: "Siren of the Shallows"
+    type: Unit
+  - code: RAD-101
+    name: "An Offer You Can't Refuse"
+    type: Spell
+  - code: RAD-102
+    name: "Demon Shade"
+    domain: [Chaos]
+  - code: RAD-104
+    name: "Pitiless Stalker"
+    domain: [Chaos]
+    type: Unit
+  - code: RAD-106
+    name: "The Good Stuff"
+    domain: [Chaos]
+  - code: RAD-108
+    name: "Bushwhack Trap"
+    domain: [Chaos]
+    type: Gear
+  - code: RAD-111
+    name: "Mechanical Bandit"
+    domain: [Chaos]
+  - code: RAD-120
+    name: "Meticulous Restorationist"
+    type: Unit
+  - code: RAD-121
+    name: "One-Two Punch"
+    domain: [Order]
+    type: Spell
+  - code: RAD-123
+    name: "Protector's Shield"
+    domain: [Order]
+    type: Gear
+  - code: RAD-124
+    name: "Burn Away"
+    domain: [Order]
+    type: Spell
+  - code: RAD-127
+    name: "Rousing Display"
+    type: Spell
+  - code: RAD-130
+    name: "Battlefield Armorer"
+    type: Unit
+  - code: RAD-131
+    name: "Demacian Illuminators"
+    type: Unit
+  - code: RAD-134
+    name: "Raucous Anthem"
+    domain: [Order]
+    type: Spell
+  - code: RAD-136
+    name: "Dockside Lock-Up"
+    type: Gear

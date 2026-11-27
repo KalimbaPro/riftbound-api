@@ -37,6 +37,7 @@ function fixture() {
       collector_number: 1, rarity: 'Promo', image: '/images/promo/x.webp', artist: null,
       localized_images: { zh: '/images/promo/x-zh.webp' } }],
     overrides: [{ id: '69bc5bcad308c64675ca86fd', riftbound_id: 'ogn-066-298', set: { 'media.artist': 'Fixed' } }],
+    galleryFixes: [],
   };
   return { sources, content };
 }
@@ -88,11 +89,37 @@ describe('assemble()', () => {
     expect(b.dataset.legality.updated_at).toBe(prev.now);
   });
 
+  it('corrects the domain and type Riot mislabels in its gallery', () => {
+    const { sources, content } = fixture();
+    content.galleryFixes.push({ code: 'RAD-001', name: 'Amateur Demolitionist', domain: ['Fury'], type: 'Spell' });
+    const r = assemble(sources, content, prev);
+    expect(r.dataset.cards.find((c) => c.riftbound_id === 'rad-001-167')!.classification).toMatchObject({
+      domain: ['Fury'], type: 'Spell',
+    });
+  });
+
+  it('orders a set by printed number, then overnumbered, special prints, runes and tokens', () => {
+    const { sources, content } = fixture();
+    const rad = (rid: string, collector_number: number, overnumbered = false) => card({
+      name: rid, riftbound_id: rid, collector_number, set: { set_id: 'RAD', label: 'Radiance' },
+      metadata: { clean_name: rid, updated_on: null, alternate_art: false, overnumbered, signature: false },
+    });
+    sources.riftcodexCards.push(
+      rad('rad-t01', 1), rad('rad-r01', 1), rad('rad-sp1-005', 1), rad('rad-168-167', 168, true),
+      rad('rad-002a-167', 2), rad('rad-002-167', 2),
+    );
+    const r = assemble(sources, content, prev);
+    expect(r.dataset.cards.filter((c) => c.set.set_id === 'RAD').map((c) => c.riftbound_id)).toEqual([
+      'rad-001-167', 'rad-002-167', 'rad-002a-167', 'rad-168-167', 'rad-sp1-005', 'rad-r01', 'rad-t01',
+    ]);
+  });
+
   it('fails loudly on unknown names, duplicate riftbound_ids and bad overrides', () => {
     const { sources, content } = fixture();
     content.bans[0].bans[0].cards.push({ name: 'No Such Card' });
     content.manualCards.push({ ...content.manualCards[0] });
     content.overrides.push({ id: '69bc5bcad308c64675ca86fd', riftbound_id: 'ogn-999-298', set: {} });
+    content.galleryFixes.push({ code: 'RAD-001', name: 'Brawl', domain: ['Fury'] }, { code: 'RAD-404', name: 'Nope', type: 'Unit' });
     try {
       assemble(sources, content, prev);
       expect.fail('should throw');
@@ -102,6 +129,8 @@ describe('assemble()', () => {
       expect(p).toContain('"No Such Card" matches no card');
       expect(p).toContain('duplicate riftbound_id sgn-001-003');
       expect(p).toContain('is ogn-066-298, not ogn-999-298');
+      expect(p).toContain('RAD-001 is "Amateur Demolitionist", not "Brawl"');
+      expect(p).toContain('RAD-404 matches no gallery card');
     }
   });
 });
